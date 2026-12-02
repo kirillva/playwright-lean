@@ -17,6 +17,25 @@ function assertNavigableUrl(url) {
   }
 }
 
+/**
+ * Chromium arguments for a browser this session launches itself.
+ *
+ * PW_LEAN_CDP_PORT opens a CDP endpoint on that browser so another trusted
+ * local tool — a credential sink, a debugger, a second agent — can drive the
+ * same page while Playwright keeps its own pipe for control. Chromium accepts
+ * the debugging port next to the pipe, so both channels coexist.
+ */
+export function launchArgs(debugPort) {
+  const args = ['--no-sandbox', '--disable-setuid-sandbox'];
+  if (debugPort) args.push(`--remote-debugging-port=${debugPort}`);
+  return args;
+}
+
+function configuredDebugPort() {
+  const port = Number(process.env.PW_LEAN_CDP_PORT);
+  return Number.isInteger(port) && port > 0 && port < 65536 ? port : null;
+}
+
 class BrowserSession {
   constructor() {
     this.browser = null;
@@ -78,6 +97,7 @@ class BrowserSession {
       viewport = { width: 1280, height: 800 },
       port = null,
     } = options;
+    const args = launchArgs(configuredDebugPort());
 
     if (port) {
       await this.connectOverCDP(port);
@@ -91,7 +111,7 @@ class BrowserSession {
       this.context = await chromium.launchPersistentContext(userDataDir, {
         headless,
         viewport,
-        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+        args,
       });
       this.ownsContext = true;
       const pages = this.context.pages();
@@ -100,7 +120,7 @@ class BrowserSession {
       if (!this.browser) {
         this.browser = await chromium.launch({
           headless,
-          args: ['--no-sandbox', '--disable-setuid-sandbox'],
+          args,
         });
         this.ownsBrowser = true;
       }

@@ -227,6 +227,19 @@ pw-lean screenshot app-state.png --cdp 9222
 pw-lean eval "document.title" --cdp 9222
 ```
 
+The opposite direction works too: the browser that Playwright-Lean launches can
+publish a CDP endpoint, so another trusted local tool — a credential sink, a
+debugger, a second agent — drives the same page while Playwright keeps its
+private pipe for control:
+
+```bash
+PW_LEAN_CDP_PORT=9322 npx playwright-lean-mcp
+```
+
+`--cdp`/`port` attach to a browser someone else started; `PW_LEAN_CDP_PORT`
+opens one on the browser this server owns. Unset, the launch arguments stay
+exactly as before.
+
 ---
 
 ## 🤖 Model Context Protocol (MCP) Server

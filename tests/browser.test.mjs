@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { session } from '../src/browser/session.mjs';
+import { session, launchArgs } from '../src/browser/session.mjs';
 
 test('Browser Session: executes eval expressions and navigates data URLs', async () => {
   // Test basic JS eval without loading a website
@@ -30,4 +30,16 @@ test('Browser Session: executes eval expressions and navigates data URLs', async
   );
 
   await session.close();
+});
+
+test('Browser Session: PW_LEAN_CDP_PORT opens a CDP endpoint for other tools', () => {
+  // Another trusted local tool (a credential sink, a debugger) can drive the
+  // same page when the launched browser listens on CDP; without the variable
+  // the launch arguments stay exactly as before.
+  assert.deepEqual(launchArgs(null), ['--no-sandbox', '--disable-setuid-sandbox']);
+  assert.deepEqual(launchArgs(9322), [
+    '--no-sandbox',
+    '--disable-setuid-sandbox',
+    '--remote-debugging-port=9322',
+  ]);
 });
