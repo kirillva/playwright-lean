@@ -1,0 +1,12 @@
+[Unit]
+Description=Update Playwright-Lean MCP from a release tag (verify, stamp, rollback)
+Documentation=https://github.com/kirillva/playwright-lean
+
+[Service]
+Type=oneshot
+# Adjust the three paths below to the operator's machine. PATH must reach node,
+# npm and git: a timer starts with a minimal environment.
+Environment=HOME=/home/OPERATOR
+Environment=PATH=/home/OPERATOR/.nvm/versions/node/v24.21.0/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/OPERATOR/.nvm/versions/node/v24.21.0/bin/node /home/OPERATOR/.local/share/opencode/tools/pw-lean/bin/playwright-lean-update.mjs
+Nice=10

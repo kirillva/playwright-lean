@@ -1,6 +1,6 @@
 {
   "name": "playwright-lean",
-  "version": "1.0.6",
+  "version": "1.1.0",
   "description": "Token-optimized CLI & Model Context Protocol (MCP) server for Playwright suite execution, on-demand failure clustering, and live browser automation",
   "main": "src/index.mjs",
   "type": "module",
@@ -16,7 +16,8 @@
   "bin": {
     "playwright-lean": "bin/playwright-lean.mjs",
     "pw-lean": "bin/playwright-lean.mjs",
-    "playwright-lean-mcp": "bin/playwright-lean-mcp.mjs"
+    "playwright-lean-mcp": "bin/playwright-lean-mcp.mjs",
+    "pw-lean-update": "bin/playwright-lean-update.mjs"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -54,6 +55,7 @@
     "bin/",
     "src/",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "dependencies": {

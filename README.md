@@ -75,6 +75,32 @@ npm install --save-dev playwright-lean
 
 Use `npx pw-lean` from that project. For local development of this repository instead, run `npm install` and then `npm link`; this registers the global `playwright-lean`, `pw-lean`, and `playwright-lean-mcp` commands.
 
+### Updating an operator install
+
+A machine that *runs* the MCP server for an agent keeps a checkout of the release
+tag in an install directory, and this update command moves that checkout:
+
+```bash
+node bin/playwright-lean-update.mjs --check   # what would be installed
+node bin/playwright-lean-update.mjs           # install the newest tag
+node bin/playwright-lean-update.mjs --force   # reinstall the current tag
+```
+
+- only tags `vX.Y.Z` count, and the newest one must sit on the head of the
+  release branch — anything else would publish an untested commit;
+- the candidate is verified the way the client starts it: the MCP server must
+  answer `initialize` and `tools/list` with the core tools;
+- the client configuration is backed up, pointed at the install directory and
+  stamped with the tag, which is what makes OpenCode reload the server;
+- a failed candidate rolls the checkout back to the previously installed tag and
+  leaves the client configuration alone;
+- the default run prints nothing when there is nothing to install, so it can be
+  scheduled. `examples/systemd/` has the oneshot service and daily timer.
+
+Paths and the source repository come from `PW_LEAN_UPDATE_SOURCE`,
+`PW_LEAN_INSTALL_DIR`, `PW_LEAN_CLIENT_CONFIG`, `PW_LEAN_STATE` and
+`PW_LEAN_RELEASE_BRANCH`; a local clone works as a source too.
+
 ## 🚀 Quick start
 
 For an existing Playwright suite, run the suite through Playwright-Lean:
